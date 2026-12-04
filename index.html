@@ -25,29 +25,27 @@
   <table style="width:100%;max-width:800px;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
     <tr style="padding:0px">
       <td style="padding:0px">
-        <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
+        <table class="profile" role="presentation"><tbody>
           <tr style="padding:0px">
-            <td style="padding:2.5%;width:63%;vertical-align:middle">
-              <p style="text-align:center">
-                <name>Ananth Kalyanasundaram</name>
-              </p>
-              <p>I am an Applied AI Researcher at QpiAI where I have been working on Vision Language Models, 3D Vision and Neural Rendering. Previously, I graduated from the Masters in Informatik (Computer Science) program at the <a href="https://www.tum.de">Technical University of Munich</a>, where I did my thesis under <a href ="https://www.niessnerlab.org/members/matthias_niessner/profile.html"></a>Prof. Dr. Matthias Niessner</a>. I graduated with a Bachelors in Technology (Computer Science and Engineering) degree from <a href="https://www.srmist.edu.in">SRM Institute of Science and Technology, Kattankulathur, Chennai</a>. I have also worked as a Research Intern at Michigan State University under <a href="http://hal.cse.msu.edu/team/vishnu-boddeti/">Professor Vishnu Boddeti</a>.
+            <td class="profile-bio">
+              <h1>Ananth Kalyanasundaram</h1>
+              <p>I am an Applied AI Researcher at QpiAI where I have been working on Vision Language Models, 3D Vision and Neural Rendering. Previously, I graduated from the Masters in Informatik (Computer Science) program at the <a href="https://www.tum.de">Technical University of Munich</a>, where I did my thesis under <a href ="https://www.niessnerlab.org/members/matthias_niessner/profile.html">Prof. Dr. Matthias Niessner</a>. I graduated with a Bachelors in Technology (Computer Science and Engineering) degree from <a href="https://www.srmist.edu.in">SRM Institute of Science and Technology, Kattankulathur, Chennai</a>. I have also worked as a Research Intern at Michigan State University under <a href="http://hal.cse.msu.edu/team/vishnu-boddeti/">Professor Vishnu Boddeti</a>.
               </p>
               <p>
-                Previously, I was a Research Intern at <a href="https://hticiitm.org">Healthcare Technology Innovation Centre(HTIC)</a>, IIT Madras, where I was part of the Image Computing group, pursuing research in Deep Learning and Computer Vision for Medical Imaging. I have also worked as a Research intern at the Department of Translational Medicine and Research at my university, working on Image Super-Resolution and Segmentation problems.
+                Earlier, I was a Research Intern at <a href="https://hticiitm.org">Healthcare Technology Innovation Centre(HTIC)</a>, IIT Madras, where I was part of the Image Computing group, pursuing research in Deep Learning and Computer Vision for Medical Imaging. I have also worked as a Research intern at the Department of Translational Medicine and Research at my university, working on Image Super-Resolution and Segmentation problems.
               </p>
               <p>
                 I play the piano and have received Grade 4 certification from <a href=https://www.trinitycollege.com/>Trinity College London</a>. I am really passionate about football and am a big fan of Chelsea Football Club. I also like playing MOBA and RPGs.
               </p>
-              <p style="text-align:center">
-                <a href="mailto:ananth.kalyanasundaram@gmail.com">Email</a> &nbsp/&nbsp
-                <a href="data/Ananth_CV.pdf">CV</a> &nbsp/&nbsp
-                <a href="https://scholar.google.com/citations?user=Sh_UFlYAAAAJ&hl=en&oi=ao">Google Scholar</a> &nbsp/&nbsp 
-                <a href="https://github.com/AnanthK1998">Github</a> &nbsp/&nbsp  
-                <a href="https://www.linkedin.com/in/ananth2603/"> LinkedIn </a>
-              </p>
+              <nav class="profile-links" aria-label="Contact and profiles">
+                <a href="mailto:ananth.kalyanasundaram@gmail.com">Email</a>
+                <a href="data/Ananth_CV.pdf">CV</a>
+                <a href="https://scholar.google.com/citations?user=Sh_UFlYAAAAJ&amp;hl=en&amp;oi=ao">Google Scholar</a>
+                <a href="https://github.com/AnanthK1998">GitHub</a>
+                <a href="https://www.linkedin.com/in/ananth2603/">LinkedIn</a>
+              </nav>
             </td>
-            <td style="padding:2.5%;width:auto;max-width:40%">
+            <td class="profile-portrait">
               <a href="images/ananth.png"><img style="width:100%;max-width:100%" alt="profile photo" src="images/ananth_circle.png" class="hoverZoomLink"></a>
             </td>
           </tr>
@@ -55,14 +53,37 @@
         <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
             <tr>
             <td style="padding:20px;width:100%;vertical-align:middle">
-              <heading>Research</heading>
+              <h2 class="research-heading">Research</h2>
               <p>
                 Broadly, I work in the field of Computer Vision and Deep Learning. My interests lie in 3D Reconstruction and Neural Rendering.
               </p>
             </td>
           </tr>
         </tbody></table>
-        <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
+        <table class="publications" role="presentation"><tbody>
+
+            <!-- Agent-Conditioned Routing -->
+            <tr class="recent-project">
+              <td style="padding:20px;width:25%;vertical-align:middle">
+                <div class="one paper-preview">
+                  <a href="projects/agent-conditioned-routing.html">
+                    <img src="images/agent-conditioned-routing/architecture.png" alt="Agent-Conditioned Routing architecture" loading="lazy">
+                  </a>
+                </div>
+              </td>
+              <td width="75%" valign="middle">
+                <a href="projects/agent-conditioned-routing.html">
+                  <papertitle>Agent-Conditioned Routing: Diverse Reasoning Paths Within One Frozen Model</papertitle>
+                </a>
+                <br>
+                <strong>Ananth Kalyanasundaram</strong>, Ankush Kadu, Athira Gopal, Aswanth Krishnan
+                <br>
+                <em>RAAAI Workshop, NeurIPS 2026</em>
+                <p>Four runs of one frozen mixture-of-experts model receive the same problem. Giving each run access to a different set of experts helps the model find multiple ways to solve it.</p>
+                <a href="projects/agent-conditioned-routing.html">Project Page</a> /
+                <a href="https://arxiv.org/pdf/2610.37375">Paper</a>
+              </td>
+            </tr>
 
             <!-- VideoLLMs Conditioned on Visual Scene Graphs -->
             <tr class="recent-project">
@@ -103,7 +124,7 @@
                 function inverse_stop() {
                   document.getElementById('inverse_image').style.opacity = "0";
                 }
-                semantic3d_stop()
+                inverse_stop()
               </script>
             </td>
 
@@ -136,7 +157,7 @@
                 function textdiff_stop() {
                   document.getElementById('textdiff_image').style.opacity = "0";
                 }
-                semantic3d_stop()
+                textdiff_stop()
               </script>
             </td>
 
@@ -320,9 +341,10 @@
             
             
         
+        </tbody></table>
       </td>
     </tr>
-  </table>
+  </tbody></table>
     <p align="right">Thanks for the template, <a href="https://jonbarron.info/" target="_blank">Jon Barron!</a></p>
 </body>
 

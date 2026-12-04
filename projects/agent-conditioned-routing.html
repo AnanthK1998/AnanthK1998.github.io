@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How Agent-Conditioned Routing uses one frozen mixture-of-experts model to find different solutions to the same problem. RAAAI Workshop, NeurIPS 2026.">
+  <title>Agent-Conditioned Routing: Diverse Reasoning Paths Within One Frozen Model</title>
+  <link rel="icon" type="image/png" href="../images/tum-logo.png">
+  <link rel="stylesheet" href="../project.css">
+  <link rel="stylesheet" href="agent-conditioned-routing.css">
+  <script src="agent-conditioned-routing.js" defer></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Project navigation">
+    <a href="../index.html">Back to portfolio</a>
+    <a href="https://arxiv.org/abs/2610.37375">arXiv:2610.37375</a>
+  </nav>
+
+  <main>
+    <header class="paper-header">
+      <div class="paper-title-block">
+        <p class="paper-venue"><abbr title="Workshop on Resource-Aware Agentic AI">RAAAI Workshop</abbr> · NeurIPS 2026</p>
+        <h1>Agent-Conditioned <em>Routing</em></h1>
+        <p class="subtitle">Diverse Reasoning Paths Within One Frozen Model</p>
+        <p class="authors"><strong>Ananth Kalyanasundaram</strong>, Ankush Kadu, Athira Gopal, Aswanth Krishnan</p>
+        <p class="affiliation">QpiAI, India</p>
+      </div>
+      <div class="paper-links">
+        <a href="https://arxiv.org/pdf/2610.37375">Paper (PDF)</a>
+        <a href="#method">Method</a>
+        <a href="#routing-demo" hidden>Demo</a>
+        <a href="#results">Results</a>
+        <a href="#bibtex">BibTeX</a>
+      </div>
+    </header>
+
+    <section id="abstract" class="paper-summary">
+      <h2>Abstract</h2>
+      <p>When we face an unfamiliar problem, we want a model to explore approaches we might not think to suggest. A model can achieve perfect accuracy across four attempts while using the same proof every time. On AIME, few attempts produced correct derivations to compare. On our MATH-500 subset, 93% of temperature-sampled attempts were correct, yet only 6% of four-attempt groups yielded at least two distinct correct methods. We developed Agent-Conditioned Routing (ACR) to explore alternatives from the problem statement alone. Four parallel runs (agents) share one frozen mixture-of-experts model, and each agent has its own private experts alongside a shared pool. The model’s router chooses among those experts for each token. On 126 math and physics problems screened for multiple solution paths, ACR found at least two correct methods on roughly 1.7 to 2 times as many problems as temperature sampling at the same output budget, depending on the judge.</p>
+    </section>
+
+    <section id="method">
+      <h2>Method Overview</h2>
+      <figure class="figure-wide">
+        <a href="../images/agent-conditioned-routing/architecture.png" aria-label="View the routing diagram at full resolution">
+          <img loading="lazy" src="../images/agent-conditioned-routing/architecture.png" alt="The same integral goes to four routes through one model. Each route has access to shared and private experts. Integration by parts, substitution and a power series all lead to the same value.">
+        </a>
+        <figcaption>Each run draws on a shared pool of experts and a private pool of its own. The diagram illustrates how different routes can reach the same answer to an integral.</figcaption>
+      </figure>
+      <ol class="method-list">
+        <li><strong>Start four solutions together.</strong> One frozen Qwen3.6-35B-A3B model processes the same question four times in one batch. Each run keeps its own token history.</li>
+        <li><strong>Assign the experts.</strong> At each layer, all runs can use the same 160 experts. Each run also gets 24 experts assigned exclusively to it.</li>
+        <li><strong>Route each token.</strong> The model’s existing router selects eight of the 184 eligible experts at each layer. Each run keeps its assigned pool for the first 2,000 generated tokens.</li>
+        <li><strong>Finish longer solutions.</strong> Runs that reach that limit can use the full expert pool for the rest of their 4,096-token budget.</li>
+      </ol>
+    </section>
+
+    <section class="routing-demo" id="routing-demo" aria-labelledby="routing-title" hidden>
+      <div class="routing-panel">
+        <div class="routing-toolbar">
+          <h2 id="routing-title">Expert routing, layer by layer</h2>
+          <button type="button" class="routing-play" data-action="play">Play</button>
+        </div>
+        <p class="routing-prompt"><span>Prompt</span> Prove inclusion–exclusion for three sets.</p>
+
+        <div class="layer-controls">
+          <label for="routing-layer">Layer <span id="layer-number">01 / 40</span></label>
+          <input id="routing-layer" type="range" min="1" max="40" value="1" aria-label="Inspect a model layer">
+        </div>
+        <div class="routing-board">
+          <div class="routing-paths" role="group" aria-label="Choose an agent to inspect its experts and proof">
+            <button type="button" aria-pressed="true" aria-controls="routing-experts routing-proof"><span>Agent 1</span><strong>Element counting</strong></button>
+            <button type="button" aria-pressed="false" aria-controls="routing-experts routing-proof"><span>Agent 2</span><strong>Element counting</strong></button>
+            <button type="button" aria-pressed="false" aria-controls="routing-experts routing-proof"><span>Agent 3</span><strong>Disjoint regions</strong></button>
+            <button type="button" aria-pressed="false" aria-controls="routing-experts routing-proof"><span>Agent 4</span><strong>Two-set identity</strong></button>
+          </div>
+          <div class="routing-field"><canvas role="img" aria-label="Four agent paths pass through successive MoE layers. Bright nodes show which expert modules run for each agent."></canvas></div>
+        </div>
+        <div class="routing-inspector">
+          <div id="routing-experts">
+            <div class="expert-map" aria-hidden="true"></div>
+            <div>
+              <strong class="expert-heading"></strong>
+              <p>8 active · 184 eligible · 256 total</p>
+              <p class="expert-ids"></p>
+              <div class="routing-legend">
+                <span><i class="active-key"></i>Active</span>
+                <span><i class="eligible-key"></i>Eligible</span>
+                <span><i class="masked-key"></i>Masked</span>
+              </div>
+            </div>
+          </div>
+          <div class="routing-readout" id="routing-proof" aria-live="polite" aria-atomic="true">
+            <strong></strong>
+            <p></p>
+          </div>
+        </div>
+      </div>
+      <p class="routing-caption">Follow one token position through 40 layers. Select an agent and move the slider to inspect all 256 experts. In this illustration, each agent activates at least one private expert among its eight selections per layer. The proof methods come from the complete generations in <a href="https://arxiv.org/pdf/2610.37375#page=15">Appendix F</a>.</p>
+    </section>
+
+    <section id="results">
+      <h2>Results</h2>
+      <h3>Method diversity on Qwen3.6-35B-A3B</h3>
+      <p>Each judge read all four derivations and counted a problem when at least two reached the correct answer using different primary methods. Counts are averaged across three random seeds.</p>
+      <figure class="benchmark-plot">
+        <figcaption>
+          <strong>Finding a second method</strong>
+          <span>Mean number of problems with at least two correct methods, out of 126 on Qwen3.6-35B-A3B.</span>
+        </figcaption>
+        <div class="plot-legend" aria-hidden="true"><span>ACR</span><span>Temperature (0.9)</span></div>
+        <div class="plot-series" role="img" aria-label="GLM 5.3 judge. ACR 37.3 problems, temperature sampling 18.7. GPT-5.6 Sol judge. ACR 45.0, temperature sampling 27.0.">
+          <div class="plot-group">
+            <span>GLM 5.3 judge</span>
+            <div class="plot-bar" style="--count:37.3"><b>37.3</b></div>
+            <div class="plot-bar baseline" style="--count:18.7"><b>18.7</b></div>
+          </div>
+          <div class="plot-group">
+            <span>GPT-5.6 Sol judge</span>
+            <div class="plot-bar" style="--count:45"><b>45.0</b></div>
+            <div class="plot-bar baseline" style="--count:27"><b>27.0</b></div>
+          </div>
+          <div class="plot-scale"><span>0</span><span>30</span><span>60</span></div>
+        </div>
+      </figure>
+
+      <h3 id="gemma">Backbone transfer to Gemma-4-26B-A4B</h3>
+      <p>We transferred ACR to Gemma by keeping the same fraction of experts shared across runs. Qwen shares 160 of its 256 experts per layer. Gemma shares 80 of 128, leaving 12 private experts for each of its four runs. On Gemma, ACR produced at least two distinct correct methods on <strong>2.48 times as many problems</strong> as temperature sampling.</p>
+      <figure class="benchmark-plot">
+        <figcaption>
+          <strong>Finding multiple methods on Gemma</strong>
+          <span>Counts out of 126 problems, with four attempts per problem, one random seed, and the same output budget. <a href="https://arxiv.org/pdf/2610.37375#page=10">Table 9 in the paper</a>.</span>
+        </figcaption>
+        <div class="plot-legend" aria-hidden="true"><span>ACR</span><span>Temperature (1.1)</span></div>
+        <div class="plot-series" role="img" aria-label="At least two correct methods: ACR 52 problems, temperature sampling 21. At least three correct methods: ACR 11 problems, temperature sampling 3.">
+          <div class="plot-group">
+            <span>At least 2 correct methods</span>
+            <div class="plot-bar" style="--count:52"><b>52</b></div>
+            <div class="plot-bar baseline" style="--count:21"><b>21</b></div>
+          </div>
+          <div class="plot-group">
+            <span>At least 3 correct methods</span>
+            <div class="plot-bar" style="--count:11"><b>11</b></div>
+            <div class="plot-bar baseline" style="--count:3"><b>3</b></div>
+          </div>
+          <div class="plot-scale"><span>0</span><span>30</span><span>60</span></div>
+        </div>
+      </figure>
+
+      <aside class="incline-example">
+        <div>
+          <h3>Two ways to derive the same acceleration</h3>
+          <p>Asked to find the acceleration of a body rolling down an incline, three ACR runs balanced forces and torques. A fourth derived the same acceleration from a Lagrangian that incorporated the rolling constraint. Two runs also checked their answers using conservation of energy.</p>
+        </div>
+        <figure>
+          <math display="block" aria-label="Acceleration equals g sine alpha divided by one plus kappa."><mi>a</mi><mo>=</mo><mfrac><mrow><mi>g</mi><mi>sin</mi><mi>α</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>κ</mi></mrow></mfrac></math>
+          <figcaption>Incline angle α · Inertia ratio κ = I/(mR²)</figcaption>
+        </figure>
+      </aside>
+    </section>
+
+    <section id="bibtex">
+      <h2>BibTeX</h2>
+      <pre><code>@article{kalyanasundaram2026agent,
+  title={Agent-Conditioned Routing: Diverse Reasoning Paths Within One Frozen Model},
+  author={Kalyanasundaram, Ananth and Kadu, Ankush and Gopal, Athira and Krishnan, Aswanth},
+  journal={arXiv preprint arXiv:2610.37375},
+  year={2026}
+}</code></pre>
+    </section>
+  </main>
+
+  <footer>
+    <a href="../index.html">Ananth Kalyanasundaram</a>
+  </footer>
+</body>
+</html>
